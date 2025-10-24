@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
+// ==============================
+// 🚀 MAIN APP ENTRY POINT
+// ==============================
 void main() {
   runApp(const TechTriviaApp());
 }
 
-// Quiz Question Model
+// ==============================
+// 🎯 QUIZ QUESTION MODEL
+// ==============================
 class QuizQuestion {
   final String question;
   final List<String> options;
@@ -18,7 +23,9 @@ class QuizQuestion {
   });
 }
 
-// App Colors
+// ==============================
+// 🎨 APP COLORS
+// ==============================
 class AppColors {
   static const primary = Color(0xFF7B4397);
   static const secondary = Color(0xFFDC2673);
@@ -28,17 +35,20 @@ class AppColors {
   static const textSecondary = Color(0xFF666666);
 }
 
+// ==============================
+// 🏁 APP ROOT
+// ==============================
 class TechTriviaApp extends StatelessWidget {
   const TechTriviaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Tech Trivia Quiz',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         fontFamily: 'SF Pro Display',
-        primaryColor: AppColors.primary,
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
         scaffoldBackgroundColor: AppColors.background,
       ),
       home: const HomeScreen(),
@@ -46,67 +56,196 @@ class TechTriviaApp extends StatelessWidget {
   }
 }
 
-//
-// ===============================
-// 1️⃣ HOME SCREEN
-// ===============================
-class HomeScreen extends StatelessWidget {
+// ==============================
+// 🏠 HOME SCREEN
+// ==============================
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2));
+
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _slideAnimation =
+        Tween(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: Center(
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: SlideTransition(
+            position: _slideAnimation,
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.quiz, size: 100, color: AppColors.primary),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Welcome to Tech Trivia!',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Test your knowledge of technology, programming, and innovation. Are you ready?',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.textSecondary,
+                      height: 1.6,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 50),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 50, vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const EducationScreen()),
+                      );
+                    },
+                    child: const Text(
+                      'Start Learning',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==============================
+// 📘 EDUCATION SCREEN
+// ==============================
+class EducationScreen extends StatelessWidget {
+  const EducationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Learn Before You Play'),
+        centerTitle: true,
+        backgroundColor: AppColors.primary,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.primary, AppColors.secondary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
-                'Welcome to Tech Trivia!',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Test your knowledge of tech, programming, and software development. '
-                'Before you begin, let’s help you understand the basics!',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.textSecondary,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 50),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  shape: RoundedRectangleBorder(
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
                   ),
+                  child: const SingleChildScrollView(
+                    child: Text(
+                      '''
+💡 *Quick Tech Overview*
+
+Technology powers everything we do — from apps and websites to AI tools and IoT.
+
+Here are a few fundamentals:
+
+• **HTML** – Builds web structure  
+• **CSS** – Adds design & color  
+• **JavaScript** – Makes it interactive  
+• **APIs** – Connect apps & services  
+• **Flutter** – Builds cross-platform apps  
+• **Databases** – Store your data (SQL, MongoDB)  
+• **Git** – Helps manage code changes  
+
+Now that you know the basics — let’s test your tech knowledge!
+                      ''',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.secondary,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
                 ),
                 onPressed: () {
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => const EducationScreen()),
+                    MaterialPageRoute(
+                        builder: (context) => const QuizHomePage()),
                   );
                 },
                 child: const Text(
-                  'Start Learning',
+                  'Take the Quiz',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+                      fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
-              ),
+              )
             ],
           ),
         ),
@@ -115,97 +254,9 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-//
-// ===============================
-// 2️⃣ EDUCATION SCREEN
-// ===============================
-class EducationScreen extends StatelessWidget {
-  const EducationScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Learn Before You Play'),
-        backgroundColor: AppColors.primary,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Quick Tech Overview 💡',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Expanded(
-              child: SingleChildScrollView(
-                child: Text(
-                  '''
-Technology powers our digital world — from mobile apps to websites and AI tools. 
-Here are a few key concepts to understand:
-
-• **HTML** – The structure of every webpage.  
-• **CSS** – The style and design of webpages.  
-• **JavaScript** – The logic behind web interactions.  
-• **APIs** – Bridges that let apps talk to each other.  
-• **Flutter** – Google’s toolkit for building mobile apps for Android and iOS with one codebase.  
-• **Databases** – Where apps store data (SQL, MongoDB, etc.).  
-• **Version Control (Git)** – Used by developers to manage code changes.
-
-Once you grasp these, you’re ready to play!
-                  ''',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.textSecondary,
-                    height: 1.6,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secondary,
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const QuizHomePage()),
-                  );
-                },
-                child: const Text(
-                  'Take the Quiz',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-//
-// ===============================
-// 3️⃣ MAIN QUIZ SCREEN (Original)
-// ===============================
+// ==============================
+// 🧠 QUIZ PAGE (with timer)
+// ==============================
 class QuizHomePage extends StatefulWidget {
   const QuizHomePage({super.key});
 
@@ -218,8 +269,7 @@ class _QuizHomePageState extends State<QuizHomePage> {
   int? selectedAnswerIndex;
   List<int?> userAnswers = List.filled(10, null);
   Timer? questionTimer;
-  int timeRemaining = 30;
-  bool quizCompleted = false;
+  int timeRemaining = 20;
 
   final List<QuizQuestion> questions = [
     QuizQuestion(
@@ -248,7 +298,7 @@ class _QuizHomePageState extends State<QuizHomePage> {
       correctAnswerIndex: 1,
     ),
     QuizQuestion(
-      question: "Which company developed the React JavaScript library?",
+      question: "Which company developed React?",
       options: ["Google", "Microsoft", "Facebook (Meta)", "Apple"],
       correctAnswerIndex: 2,
     ),
@@ -283,12 +333,12 @@ class _QuizHomePageState extends State<QuizHomePage> {
       correctAnswerIndex: 2,
     ),
     QuizQuestion(
-      question: "What is the primary language used to develop Android apps?",
+      question: "What is the primary language for Android development?",
       options: ["Swift", "Kotlin", "Objective-C", "Ruby"],
       correctAnswerIndex: 1,
     ),
     QuizQuestion(
-      question: "Which database is a NoSQL database?",
+      question: "Which database is NoSQL?",
       options: ["MySQL", "PostgreSQL", "MongoDB", "SQLite"],
       correctAnswerIndex: 2,
     ),
@@ -301,7 +351,7 @@ class _QuizHomePageState extends State<QuizHomePage> {
   }
 
   void startTimer() {
-    timeRemaining = 30;
+    timeRemaining = 20;
     questionTimer?.cancel();
     questionTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (timeRemaining > 0) {
@@ -332,22 +382,10 @@ class _QuizHomePageState extends State<QuizHomePage> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => ResultsPage(
-            questions: questions,
-            userAnswers: userAnswers,
-          ),
+          builder: (context) =>
+              ResultsPage(questions: questions, userAnswers: userAnswers),
         ),
       );
-    }
-  }
-
-  void previousQuestion() {
-    if (currentQuestionIndex > 0) {
-      setState(() {
-        currentQuestionIndex--;
-        selectedAnswerIndex = userAnswers[currentQuestionIndex];
-      });
-      startTimer();
     }
   }
 
@@ -359,7 +397,7 @@ class _QuizHomePageState extends State<QuizHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentQuestion = questions[currentQuestionIndex];
+    final q = questions[currentQuestionIndex];
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -367,176 +405,110 @@ class _QuizHomePageState extends State<QuizHomePage> {
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
-              // Header with timer
+              // Timer and header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  IconButton(
-                    onPressed: previousQuestion,
-                    icon: const Icon(Icons.arrow_back_ios, size: 20),
-                  ),
-                  Column(
-                    children: [
-                      const Text(
-                        'Tech Trivia Quiz',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'Question ${currentQuestionIndex + 1}/10',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Q ${currentQuestionIndex + 1}/${questions.length}',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: timeRemaining <= 10 ? Colors.red.shade50 : AppColors.primary.withAlpha(25),
+                      color: timeRemaining <= 10
+                          ? Colors.red.shade100
+                          : AppColors.primary.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${timeRemaining}s',
+                      '$timeRemaining s',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: timeRemaining <= 10 ? Colors.red : AppColors.primary,
+                        color: timeRemaining <= 10
+                            ? Colors.red
+                            : AppColors.primary,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 40),
-
-              // Question Card
+              const SizedBox(height: 30),
               Expanded(
                 child: Container(
-                  width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withAlpha(13),
-                        blurRadius: 30,
-                        offset: const Offset(0, 10),
-                      ),
+                          color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
                     ],
                   ),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Text(
-                            currentQuestion.question,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 30),
-                        ...List.generate(currentQuestion.options.length, (index) {
-                          final isSelected = selectedAnswerIndex == index;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: GestureDetector(
-                              onTap: () => selectAnswer(index),
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? AppColors.primary : AppColors.background,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: isSelected ? AppColors.primary : Colors.transparent,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Text(
-                                  currentQuestion.options[index],
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: isSelected ? Colors.white : AppColors.textPrimary,
-                                  ),
-                                ),
+                  child: Column(
+                    children: [
+                      Text(
+                        q.question,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 20),
+                      ...List.generate(q.options.length, (i) {
+                        final isSelected = selectedAnswerIndex == i;
+                        return GestureDetector(
+                          onTap: () => selectAnswer(i),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : Colors.transparent,
                               ),
                             ),
-                          );
-                        }),
-                      ],
-                    ),
+                            child: Text(
+                              q.options[i],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Navigation Buttons
-              Row(
-                children: [
-                  if (currentQuestionIndex > 0)
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: previousQuestion,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.background,
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          elevation: 0,
-                        ),
-                        child: const Text(
-                          'Previous',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (currentQuestionIndex > 0) const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: nextQuestion,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        elevation: 0,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            currentQuestionIndex == questions.length - 1 ? 'Finish' : 'Next',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward, size: 18, color: Colors.white),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              ElevatedButton(
+                onPressed: nextQuestion,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
+                ),
+                child: Text(
+                  currentQuestionIndex == questions.length - 1
+                      ? 'Finish'
+                      : 'Next',
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              )
             ],
           ),
         ),
@@ -545,19 +517,14 @@ class _QuizHomePageState extends State<QuizHomePage> {
   }
 }
 
-//
-// ===============================
-// 4️⃣ RESULTS PAGE (unchanged)
-// ===============================
+// ==============================
+// 🏆 RESULTS PAGE + REVIEW SCREEN
+// ==============================
 class ResultsPage extends StatelessWidget {
   final List<QuizQuestion> questions;
   final List<int?> userAnswers;
 
-  const ResultsPage({
-    super.key,
-    required this.questions,
-    required this.userAnswers,
-  });
+  const ResultsPage({super.key, required this.questions, required this.userAnswers});
 
   int calculateScore() {
     int score = 0;
@@ -570,66 +537,124 @@ class ResultsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final score = calculateScore();
-    final percentage = (score / questions.length * 100).round();
+    final percent = (score / questions.length * 100).round();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
-              const Text(
-                'Quiz Results',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 40),
+              const Text("🎉 Quiz Completed!",
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 20),
               Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(40),
+                padding: const EdgeInsets.all(30),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     colors: [AppColors.primary, AppColors.secondary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
                   children: [
-                    const Text('Your Score', style: TextStyle(fontSize: 18, color: Colors.white70)),
-                    const SizedBox(height: 10),
+                    const Text('Your Score',
+                        style: TextStyle(color: Colors.white70, fontSize: 18)),
                     Text(
                       '$score/${questions.length}',
-                      style: const TextStyle(fontSize: 60, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 50,
+                          fontWeight: FontWeight.bold),
                     ),
-                    Text('$percentage%', style: const TextStyle(fontSize: 24, color: Colors.white)),
+                    Text('$percent%',
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 20)),
                   ],
                 ),
               ),
               const Spacer(),
               ElevatedButton(
-                onPressed: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomeScreen()),
-                ),
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ReviewScreen(
+                            questions: questions, userAnswers: userAnswers)),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 40),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: const Text(
-                  'Back to Home',
-                  style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
-                ),
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 50, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30))),
+                child: const Text("View Answers",
+                    style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ==============================
+// 📋 REVIEW SCREEN
+// ==============================
+class ReviewScreen extends StatelessWidget {
+  final List<QuizQuestion> questions;
+  final List<int?> userAnswers;
+
+  const ReviewScreen({super.key, required this.questions, required this.userAnswers});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Review Answers'),
+        backgroundColor: AppColors.primary,
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: questions.length,
+        itemBuilder: (context, index) {
+          final q = questions[index];
+          final isCorrect = userAnswers[index] == q.correctAnswerIndex;
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            color: isCorrect ? Colors.green.shade50 : Colors.red.shade50,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Q${index + 1}: ${q.question}",
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary)),
+                  const SizedBox(height: 10),
+                  Text(
+                    "Your answer: ${userAnswers[index] != null ? q.options[userAnswers[index]!]: 'Unanswered'}",
+                    style: TextStyle(
+                        color: isCorrect ? Colors.green : Colors.red,
+                        fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    "Correct answer: ${q.options[q.correctAnswerIndex]}",
+                    style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
